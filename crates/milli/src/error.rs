@@ -96,11 +96,13 @@ pub enum InternalError {
 
 #[derive(Error, Debug)]
 pub enum SerializationError {
-    #[error("{}", match .db_name {
-        Some(name) => format!("decoding from the {name} database failed"),
-        None => "decoding failed".to_string(),
+    #[error("{}", match (.db_name, .detail) {
+        (Some(name), Some(detail)) => format!("decoding from the {name} database failed: {detail}"),
+        (Some(name), None) => format!("decoding from the {name} database failed"),
+        (None, Some(detail)) => format!("decoding failed: {detail}"),
+        (None, None) => "decoding failed".to_string(),
     })]
-    Decoding { db_name: Option<&'static str> },
+    Decoding { db_name: Option<&'static str>, detail: Option<String> },
     #[error("{}", match .db_name {
         Some(name) => format!("encoding into the {name} database failed"),
         None => "encoding failed".to_string(),
@@ -676,7 +678,9 @@ impl From<HeedError> for Error {
             HeedError::Mdb(error) => InternalError(Store(error)),
             // TODO use the encoding
             HeedError::Encoding(_) => InternalError(Serialization(Encoding { db_name: None })),
-            HeedError::Decoding(_) => InternalError(Serialization(Decoding { db_name: None })),
+            HeedError::Decoding(e) => {
+                InternalError(Serialization(Decoding { db_name: None, detail: Some(e.to_string()) }))
+            }
             HeedError::EnvAlreadyOpened => UserError(EnvAlreadyOpened),
         }
     }

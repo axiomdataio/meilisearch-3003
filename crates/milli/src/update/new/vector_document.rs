@@ -155,6 +155,7 @@ impl<'t> VectorDocument<'t> for VectorDocumentFromDb<'t> {
                     entry_from_raw_value(value, false).map_err(|_| {
                         InternalError::Serialization(crate::SerializationError::Decoding {
                             db_name: Some(crate::index::db_name::VECTOR_STORE),
+                            detail: None,
                         })
                     })?,
                 ))
@@ -173,6 +174,7 @@ impl<'t> VectorDocument<'t> for VectorDocumentFromDb<'t> {
                     Some(entry_from_raw_value(embedding_from_doc, false).map_err(|_| {
                         InternalError::Serialization(crate::SerializationError::Decoding {
                             db_name: Some(crate::index::db_name::VECTOR_STORE),
+                            detail: None,
                         })
                     })?)
                 }

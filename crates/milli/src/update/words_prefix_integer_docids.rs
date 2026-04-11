@@ -118,7 +118,7 @@ impl<'t, 'i> WordPrefixIntegerDocids<'t, 'i> {
         let mut buffer = Vec::new();
         for prefix_bytes in new_prefix_fst_words {
             let prefix = str::from_utf8(prefix_bytes.as_bytes()).map_err(|_| {
-                SerializationError::Decoding { db_name: Some(WORDS_PREFIXES_FST_KEY) }
+                SerializationError::Decoding { db_name: Some(WORDS_PREFIXES_FST_KEY), detail: None }
             })?;
 
             // iter over all lines of the DB where the key is prefixed by the current prefix.

@@ -170,7 +170,7 @@ pub(crate) fn write_typed_chunk_into_index(
                 let reader: &KvReader<FieldId> = reader.into();
 
                 let (document_id_bytes, external_id_bytes) = try_split_array_at(key)
-                    .ok_or(SerializationError::Decoding { db_name: Some(DOCUMENTS) })?;
+                    .ok_or(SerializationError::Decoding { db_name: Some(DOCUMENTS), detail: None })?;
                 let docid = DocumentId::from_be_bytes(document_id_bytes);
                 let external_id = std::str::from_utf8(external_id_bytes)?;
 

@@ -418,6 +418,7 @@ impl<'a> Filter<'a> {
                                         |_| {
                                             InternalError::from(SerializationError::Decoding {
                                                 db_name: Some(FACET_ID_STRING_DOCIDS),
+                                                detail: None,
                                             })
                                             .into()
                                         },
@@ -429,6 +430,7 @@ impl<'a> Filter<'a> {
                             Err(_e) => {
                                 Some(Err(InternalError::from(SerializationError::Decoding {
                                     db_name: Some(FACET_ID_STRING_DOCIDS),
+                                    detail: None,
                                 })
                                 .into()))
                             }
