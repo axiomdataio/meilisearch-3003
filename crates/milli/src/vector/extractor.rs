@@ -171,12 +171,16 @@ impl<'doc> Extractor<'doc> for DocumentTemplateExtractor<'doc, '_, '_> {
         doc: D,
         external_docid: &Self::DocumentMetadata,
     ) -> Result<Option<Self::Input>, Self::Error> {
-        Ok(Some(self.template.render_document(
+        let rendered = self.template.render_document(
             external_docid,
             doc,
             self.field_id_map,
             self.doc_alloc,
-        )?))
+        )?;
+        if rendered.trim().is_empty() {
+            return Ok(None);
+        }
+        Ok(Some(rendered))
     }
 }
 
