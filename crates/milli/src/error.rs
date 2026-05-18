@@ -76,6 +76,10 @@ pub enum InternalError {
     StoreDeletion { database_name: &'static str, key: BString, error: heed::Error },
     #[error("Cannot insert {key:?} and value with length {value_length} into database {database_name}: {error}")]
     StorePut { database_name: &'static str, key: BString, value_length: usize, error: heed::Error },
+    #[error("decoding failed: {0}")]
+    StoreDecoding(heed::BoxedError),
+    #[error("encoding failed: {0}")]
+    StoreEncoding(heed::BoxedError),
     #[error(transparent)]
     Utf8(#[from] str::Utf8Error),
     #[error("An indexation process was explicitly aborted")]
@@ -666,7 +670,6 @@ impl From<HeedError> for Error {
     fn from(error: HeedError) -> Error {
         use self::Error::*;
         use self::InternalError::*;
-        use self::SerializationError::*;
         use self::UserError::*;
 
         match error {
@@ -674,9 +677,8 @@ impl From<HeedError> for Error {
             HeedError::Mdb(MdbError::MapFull) => UserError(MaxDatabaseSizeReached),
             HeedError::Mdb(MdbError::Invalid) => UserError(InvalidStoreFile),
             HeedError::Mdb(error) => InternalError(Store(error)),
-            // TODO use the encoding
-            HeedError::Encoding(_) => InternalError(Serialization(Encoding { db_name: None })),
-            HeedError::Decoding(_) => InternalError(Serialization(Decoding { db_name: None })),
+            HeedError::Encoding(error) => InternalError(StoreEncoding(error)),
+            HeedError::Decoding(error) => InternalError(StoreDecoding(error)),
             HeedError::EnvAlreadyOpened => UserError(EnvAlreadyOpened),
         }
     }
